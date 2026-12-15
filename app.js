@@ -1,10 +1,72 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-// Complete the Web App config from Firebase Console > Project settings.
-const firebaseConfig={apiKey:"YOUR_FIREBASE_API_KEY",authDomain:"media-plus-ad6aa.firebaseapp.com",projectId:"media-plus-ad6aa",messagingSenderId:"YOUR_MESSAGING_SENDER_ID",appId:"YOUR_FIREBASE_APP_ID"};
-document.querySelector("#year").textContent=new Date().getFullYear();
-const toggle=document.querySelector("#menuToggle"),nav=document.querySelector("#mainNav");
-toggle?.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
-function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
-async function loadArticles(){if(firebaseConfig.apiKey.startsWith("YOUR_")||!firebaseConfig.appId.startsWith("1:"))return;try{const db=getFirestore(initializeApp(firebaseConfig));const q=query(collection(db,"articles"),where("status","==","published"),orderBy("publishedAt","desc"));const snap=await getDocs(q);const el=document.querySelector("#latestArticles");if(!snap.size){el.innerHTML='<div class="empty-state">Nu există încă articole publicate.</div>';return;}el.innerHTML=snap.docs.map(d=>{const a=d.data();return '<article class="article-card"><div class="article-thumb">'+(a.imageUrl?'<img src="'+esc(a.imageUrl)+'" alt="">':"MEDIA PLUS")+'</div><div class="article-body"><span class="category">'+esc(a.category||"ACTUALITATE")+'</span><h3>'+esc(a.title||"")+'</h3><p>'+esc(a.excerpt||"")+'</p><span class="meta">MEDIA PLUS</span></div></article>';}).join("");}catch(e){console.error("Firestore:",e);}}
+
+// Firebase Web App configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCEKB5jui_MXVjIkWn-8Lr2dNMV0ko-wLg",
+  authDomain: "media-plus-ad6aa.firebaseapp.com",
+  projectId: "media-plus-ad6aa",
+  messagingSenderId: "79154415582",
+  appId: "1:79154415582:web:bde76515216f8f57c37f4f",
+  measurementId: "G-ZEMWPX3TPC"
+};
+
+document.querySelector("#year").textContent = new Date().getFullYear();
+
+const toggle = document.querySelector("#menuToggle");
+const nav = document.querySelector("#mainNav");
+toggle?.addEventListener("click", () => {
+  const open = nav.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", String(open));
+});
+
+function esc(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function loadArticles() {
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const articlesQuery = query(
+      collection(db, "articles"),
+      where("status", "==", "published"),
+      orderBy("publishedAt", "desc")
+    );
+    const snapshot = await getDocs(articlesQuery);
+    const container = document.querySelector("#latestArticles");
+
+    if (!container) return;
+
+    if (snapshot.empty) {
+      container.innerHTML = '<div class="empty-state">Nu există încă articole publicate.</div>';
+      return;
+    }
+
+    container.innerHTML = snapshot.docs.map(doc => {
+      const article = doc.data();
+      const image = article.imageUrl
+        ? '<img src="' + esc(article.imageUrl) + '" alt="' + esc(article.title || "MEDIA PLUS") + '" loading="lazy">'
+        : "MEDIA PLUS";
+
+      return '<article class="article-card">' +
+        '<div class="article-thumb">' + image + '</div>' +
+        '<div class="article-body">' +
+        '<span class="category">' + esc(article.category || "ACTUALITATE") + '</span>' +
+        '<h3>' + esc(article.title || "") + '</h3>' +
+        '<p>' + esc(article.excerpt || "") + '</p>' +
+        '<span class="meta">MEDIA PLUS</span>' +
+        '</div></article>';
+    }).join("");
+  } catch (error) {
+    console.error("Eroare la încărcarea articolelor din Firestore:", error);
+  }
+}
+
 loadArticles();
