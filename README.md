@@ -1,19 +1,20 @@
 # MEDIA PLUS
 
-Publicatie digitala: actualitate, business, tehnologie, HoReCa si oameni.
+Publicație digitală: actualitate, business, tehnologie, HoReCa și oameni.
 
-## Structura proiectului
-
+## Fișiere
 - `index.html` — homepage public
-- `admin.html` — panou editorial
-- `styles.css` — stilurile homepage-ului
-- `admin.css` — stilurile panoului editorial
-- `app.js` — afisarea articolelor
-- `admin.js` — administrarea articolelor
-- `assets/` — logo si imagini
+- `admin.html` — interfață inițială pentru redacție (demonstrativă)
+- `styles.css` — stiluri responsive
+- `app.js` — încărcarea articolelor publicate din Cloud Firestore
+
+## Configurare Firebase
+1. Creează o aplicație Web în proiectul `media-plus-ad6aa`.
+2. Copiază configurația SDK în `app.js` și completează valorile `YOUR_...`.
+3. Creează colecția `articles` cu câmpurile `title`, `category`, `excerpt`, `imageUrl`, `status` și `publishedAt`.
+4. Configurează reguli Firestore restrictive înainte de a introduce date reale.
+
+Firebase Storage nu este folosit. ImgBB va fi integrat printr-un backend securizat; cheia API nu trebuie introdusă în JavaScript public.
 
 ## Stadiu
-
-Repository initializat. Urmeaza integrarea prototipului si dezvoltarea backend-ului, autentificarii si bazei de date.
-
-> Versiunea demonstrativa nu trebuie folosita ca panou editorial public pana la implementarea autentificarii si a stocarii securizate.
+Homepage-ul este un prototip frontend. Panoul ADMIN nu salvează articole și nu este securizat/pregătit pentru producție. Urmează Firebase Authentication, reguli Firestore, endpoint ImgBB securizat și fluxul de aprobare/publicare.
