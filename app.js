@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // Firebase Web App configuration
 const firebaseConfig = {
@@ -30,27 +30,38 @@ function esc(value = "") {
   })[char]);
 }
 
+function timestampValue(value) {
+  if (value && typeof value.toMillis === "function") return value.toMillis();
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "string") return Date.parse(value) || 0;
+  return 0;
+}
+
 async function loadArticles() {
+  const container = document.querySelector("#latestArticles");
+  if (!container) return;
+
   try {
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Keep the status filter so Firestore security rules can authorize this public query.
+    // Sort in the browser to avoid requiring a composite Firestore index.
     const articlesQuery = query(
       collection(db, "articles"),
-      where("status", "==", "published"),
-      orderBy("publishedAt", "desc")
+      where("status", "==", "published")
     );
     const snapshot = await getDocs(articlesQuery);
-    const container = document.querySelector("#latestArticles");
-
-    if (!container) return;
 
     if (snapshot.empty) {
       container.innerHTML = '<div class="empty-state">Nu există încă articole publicate.</div>';
       return;
     }
 
-    container.innerHTML = snapshot.docs.map(doc => {
-      const article = doc.data();
+    const articles = snapshot.docs
+      .map(doc => doc.data())
+      .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
+
+    container.innerHTML = articles.map(article => {
       const image = article.imageUrl
         ? '<img src="' + esc(article.imageUrl) + '" alt="' + esc(article.title || "MEDIA PLUS") + '" loading="lazy">'
         : "MEDIA PLUS";
@@ -66,6 +77,7 @@ async function loadArticles() {
     }).join("");
   } catch (error) {
     console.error("Eroare la încărcarea articolelor din Firestore:", error);
+    container.innerHTML = '<div class="empty-state">Nu am putut încărca articolele. Verificăm configurația și regulile Firestore.</div>';
   }
 }
 
