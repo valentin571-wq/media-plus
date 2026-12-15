@@ -63,7 +63,8 @@ async function loadArticles() {
       .map(doc => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
 
-    container.innerHTML = articles.map(article => {
+    const renderArticles = (items) => {
+      container.innerHTML = items.length ? items.map(article => {
       const image = article.imageUrl
         ? '<img src="' + esc(article.imageUrl) + '" alt="' + esc(article.title || "MEDIA PLUS") + '" loading="lazy">'
         : "MEDIA PLUS";
@@ -76,7 +77,20 @@ async function loadArticles() {
         '<p>' + esc(article.excerpt || "") + '</p>' +
         '<span class="meta">MEDIA PLUS · CITEȘTE ARTICOLUL ↗</span>' +
         '</div></a></article>';
-    }).join("");
+      }).join("") : '<div class="empty-state">Nu am găsit articole pentru această căutare.</div>';
+    };
+    renderArticles(articles);
+    const searchForm = document.querySelector("#siteSearch");
+    searchForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const term = document.querySelector("#searchInput").value.trim().toLocaleLowerCase("ro-RO");
+      const filtered = articles.filter(article =>
+        [article.title, article.excerpt, article.body, article.content, article.category, article.author]
+          .some(value => String(value || "").toLocaleLowerCase("ro-RO").includes(term))
+      );
+      renderArticles(term ? filtered : articles);
+      document.querySelector("#ultimele")?.scrollIntoView({ behavior: "smooth" });
+    });
   } catch (error) {
     console.error("Eroare la încărcarea articolelor din Firestore:", error);
     container.innerHTML = '<div class="empty-state">Nu am putut încărca articolele. Verificăm configurația și regulile Firestore.</div>';
