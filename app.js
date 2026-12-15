@@ -60,7 +60,7 @@ async function loadArticles() {
     }
 
     const articles = snapshot.docs
-      .map(doc => doc.data())
+      .map(doc => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
 
     container.innerHTML = articles.map(article => {
@@ -68,14 +68,14 @@ async function loadArticles() {
         ? '<img src="' + esc(article.imageUrl) + '" alt="' + esc(article.title || "MEDIA PLUS") + '" loading="lazy">'
         : "MEDIA PLUS";
 
-      return '<article class="article-card">' +
+      return '<article class="article-card"><a class="article-card-link" href="article.html?id=' + encodeURIComponent(article.id) + '">' +
         '<div class="article-thumb">' + image + '</div>' +
         '<div class="article-body">' +
         '<span class="category">' + esc(article.category || "ACTUALITATE") + '</span>' +
         '<h3>' + esc(article.title || "") + '</h3>' +
         '<p>' + esc(article.excerpt || "") + '</p>' +
-        '<span class="meta">MEDIA PLUS</span>' +
-        '</div></article>';
+        '<span class="meta">MEDIA PLUS · CITEȘTE ARTICOLUL ↗</span>' +
+        '</div></a></article>';
     }).join("");
   } catch (error) {
     console.error("Eroare la încărcarea articolelor din Firestore:", error);
