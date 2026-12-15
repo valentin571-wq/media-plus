@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Articol MEDIA PLUS — actualitate, business și perspective.">
+  <title>Articol — MEDIA PLUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="utility-bar"><div class="container utility-inner"><span id="currentDate">MEDIA PLUS</span><span>O PUBLICAȚIE INDEPENDENTĂ</span><a href="admin.html">ACCES REDACȚIE ↗</a></div></div>
+  <header class="masthead"><div class="container masthead-inner">
+    <a class="brand" href="./" aria-label="MEDIA PLUS acasă"><span>MEDIA</span><b>PLUS</b><i>.</i></a>
+    <p class="masthead-tagline">Informația contează.</p>
+    <button class="menu-toggle" id="menuToggle" aria-label="Deschide meniul" aria-expanded="false">☰</button>
+  </div></header>
+  <div class="nav-shell"><div class="container nav-inner">
+    <nav id="mainNav"><a href="index.html#actualitate">Actualitate</a><a href="index.html#business">Business</a><a href="index.html#tehnologie">Tehnologie</a><a href="index.html#horeca">HoReCa</a><a href="index.html#oameni">Oameni</a></nav>
+    <span class="nav-note">ȘTIRI · ANALIZE · POVEȘTI</span>
+  </div></div>
+  <main class="container article-page">
+    <a class="back-link" href="index.html#ultimele">← Înapoi la ultimele articole</a>
+    <div id="articleContent" class="article-loading">Se încarcă articolul…</div>
+  </main>
+  <footer><div class="container footer-inner"><a class="brand footer-brand" href="./"><span>MEDIA</span><b>PLUS</b><i>.</i></a><p>© <span id="year"></span> MEDIA PLUS. Informația contează.</p><a href="admin.html">Acces redacție ↗</a></div></footer>
+  <script type="module" src="article.js"></script>
+</body>
+</html>
