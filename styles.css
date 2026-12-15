@@ -29,3 +29,26 @@
   .article-prose{font-size:18px;line-height:1.8}
   .article-hero-image{margin-bottom:25px}
 }
+
+
+/* Category landing pages and homepage search */
+.site-search{display:flex;max-width:620px;margin:0 0 25px;border:1px solid #cfd5d8;background:#fff}
+.site-search input{flex:1;min-width:0;border:0;padding:15px 17px;font:14px "DM Sans",sans-serif;outline:none;color:var(--ink)}
+.site-search button{border:0;background:var(--navy);color:#fff;padding:0 20px;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.site-search button:hover{background:var(--red)}
+.category-page{padding-top:28px;padding-bottom:80px;min-height:65vh}
+.category-page-heading{padding:24px 0 30px;border-bottom:4px solid var(--ink)}
+.category-page-heading h1{font:700 clamp(42px,7vw,72px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-1.5px;margin:12px 0;color:var(--ink)}
+.category-page-heading p{font:18px/1.5 "Playfair Display",Georgia,serif;color:var(--muted);margin:0}
+.category-toolbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:22px}
+.category-toolbar a{color:var(--red);font-weight:700}
+.category-page .article-grid{padding-top:4px}
+@media(max-width:600px){
+ .site-search{margin-bottom:18px}
+ .site-search input{padding:13px 12px;font-size:12px}
+ .site-search button{padding:0 13px;font-size:9px}
+ .category-page{padding-top:20px;padding-bottom:48px}
+ .category-page-heading{padding:18px 0 23px}
+ .category-page-heading h1{font-size:44px}
+ .category-page-heading p{font-size:16px}
+}
