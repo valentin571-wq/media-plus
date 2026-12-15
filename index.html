@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="MEDIA PLUS — actualitate, business, tehnologie, HoReCa și oameni.">
+  <title>MEDIA PLUS — Informația contează</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"><div class="container top-inner"><span>MEDIA PLUS</span><span>ACTUALITATE · BUSINESS · OAMENI</span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="MEDIA PLUS acasă"><span class="brand-media">MEDIA</span><span class="brand-plus">PLUS<span class="brand-dot">.</span></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Deschide meniul" aria-expanded="false">☰</button>
+      <nav id="mainNav"><a class="active" href="#actualitate">Actualitate</a><a href="#business">Business</a><a href="#tehnologie">Tehnologie</a><a href="#horeca">HoReCa</a><a href="#oameni">Oameni</a></nav>
+      <a class="header-link" href="admin.html">ADMIN <span>↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="hero container">
+      <div class="hero-copy"><span class="eyebrow"><i></i> PUBLICAȚIE DIGITALĂ</span><h1>Informația<br><em>contează.</em></h1><p>Actualitate, idei și oameni care schimbă lucrurile. O perspectivă clară asupra subiectelor importante.</p><a class="primary-btn" href="#ultimele">Descoperă articolele <span>→</span></a></div>
+      <div class="hero-visual"><div class="visual-grid"></div><div class="visual-mark"><b>MP</b><span>MEDIA<br>PLUS</span></div><div class="visual-caption">ACTUALITATE<br>CU PERSPECTIVĂ</div></div>
+    </section>
+    <section class="ticker"><div class="container ticker-inner"><strong>MEDIA PLUS</strong><span>Informație relevantă. Oameni reali. Perspective noi.</span><span class="ticker-symbol">✳</span></div></section>
+    <section class="section container" id="actualitate"><div class="section-heading"><div><span class="eyebrow">CE SE ÎNTÂMPLĂ</span><h2>În prim-plan</h2></div><span class="section-note">Selecția redacției</span></div><div class="feature-grid" id="featuredArticles"><article class="feature-card feature-main"><div class="feature-art art-main"><span>MP / 01</span><b>ACTUALITATE</b></div><div class="feature-content"><span class="category">ACTUALITATE</span><h3>Ideile importante merită să fie auzite.</h3><p>MEDIA PLUS aduce în prim-plan informații relevante, explicate clar și responsabil.</p><span class="meta">MEDIA PLUS <i>·</i> REDACȚIA</span></div></article><article class="feature-card"><div class="feature-art art-side"><span>MP / 02</span><b>BUSINESS</b></div><div class="feature-content"><span class="category">BUSINESS</span><h3>Businessul se construiește prin decizii.</h3><p>Analize, inițiative și povești antreprenoriale.</p><span class="meta">MEDIA PLUS <i>·</i> REDACȚIA</span></div></article></div></section>
+    <section class="section latest-section" id="ultimele"><div class="container"><div class="section-heading"><div><span class="eyebrow">DIN REDACȚIE</span><h2>Ultimele articole</h2></div><span class="section-note">Noutăți și perspective</span></div><div class="article-grid" id="latestArticles"><div class="empty-state">Articolele publicate vor apărea aici.</div></div></div></section>
+    <section class="category-strip container"><a id="business" href="#ultimele"><span>01</span><b>Business</b><i>↗</i></a><a id="tehnologie" href="#ultimele"><span>02</span><b>Tehnologie</b><i>↗</i></a><a id="horeca" href="#ultimele"><span>03</span><b>HoReCa</b><i>↗</i></a><a id="oameni" href="#ultimele"><span>04</span><b>Oameni</b><i>↗</i></a></section>
+  </main>
+  <footer><div class="container footer-inner"><a class="brand footer-brand" href="./"><span class="brand-media">MEDIA</span><span class="brand-plus">PLUS<span class="brand-dot">.</span></span></a><span>© <span id="year"></span> MEDIA PLUS. Informația contează.</span><a href="admin.html">Acces redacție ↗</a></div></footer>
+  <script type="module" src="app.js"></script>
+</body></html>
