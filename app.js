@@ -12,6 +12,8 @@ const firebaseConfig = {
 };
 
 document.querySelector("#year").textContent = new Date().getFullYear();
+const dateEl = document.querySelector("#currentDate");
+if (dateEl) dateEl.textContent = new Intl.DateTimeFormat("ro-RO", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()).toLocaleUpperCase("ro-RO");
 
 const toggle = document.querySelector("#menuToggle");
 const nav = document.querySelector("#mainNav");
