@@ -23,7 +23,7 @@ async function generateArticle(){
   button.disabled = true;
   aiStatus("Cercetare web și redactare în curs. Poate dura până la 2 minute…",true);
   try{
-    const token = await user.getIdToken();
+    const token = await user.getIdToken(true);
     const response = await fetch("https://hailatuns.ro/media-plus-generate.php",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
