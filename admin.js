@@ -5,6 +5,7 @@ const cfg={apiKey:"AIzaSyCEKB5jui_MXVjIkWn-8Lr2dNMV0ko-wLg",authDomain:"media-pl
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let articles=[],filter="all";
 function msg(id,s,bad=false){$(id).textContent=s;$(id).classList.toggle("is-error",bad)}
+function aiStatus(s,loading=false,bad=false){msg("aiMessage",s,bad);$("aiMessage").classList.toggle("ai-loading",loading)}
 function date(v){if(v?.toDate)v=v.toDate();if(!v)return "";v=v instanceof Date?v:new Date(v);return isNaN(v)? "":new Intl.DateTimeFormat("ro-RO",{day:"2-digit",month:"short",year:"numeric"}).format(v)}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function lock(on){$("articleForm").querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=on)}
@@ -20,7 +21,7 @@ async function generateArticle(){
   if(!user){msg("aiMessage","Sesiunea a expirat. Autentifică-te din nou.",true);return}
   const button = $("aiGenerateButton");
   button.disabled = true;
-  msg("aiMessage","Cercetare web și redactare în curs. Poate dura până la 2 minute…");
+  aiStatus("Cercetare web și redactare în curs. Poate dura până la 2 minute…",true);
   try{
     const token = await user.getIdToken();
     const response = await fetch("https://hailatuns.ro/media-plus-generate.php",{
@@ -60,11 +61,11 @@ async function generateArticle(){
     $("unpublishButton").hidden = true;
     $("deleteButton").hidden = true;
     msg("editorMessage","Articol generat. Verifică titlul, textul și sursele, apoi salvează ca draft.");
-    msg("aiMessage",sourceUrls.length ? "Generare reușită. Am preluat "+sourceUrls.length+" surse." : "Text generat, dar nu au fost returnate linkuri de surse. Verifică manual informațiile.",!sourceUrls.length);
+    aiStatus(sourceUrls.length ? "Generare reușită. Am preluat "+sourceUrls.length+" surse." : "Text generat, dar nu au fost returnate linkuri de surse. Verifică manual informațiile.",false,!sourceUrls.length);
     $("articleTitle").focus();
   }catch(e){
     console.error("AI generation error:",e);
-    msg("aiMessage","Eroare la generare: "+e.message,true);
+    aiStatus("Eroare la generare: "+e.message,false,true);
   }finally{
     button.disabled = false;
   }
