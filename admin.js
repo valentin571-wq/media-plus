@@ -29,9 +29,13 @@ async function generateArticle(){
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify({topic,category})
     });
-    let result;
-    try{result=await response.json()}catch{throw new Error("Serverul a returnat un răspuns care nu este JSON.")}
-    if(!response.ok || !result.ok) throw new Error(result.error||("Eroare HTTP "+response.status));
+    const responseText = await response.text();
+    let result = null;
+    try{result=JSON.parse(responseText)}catch{
+      const excerpt = responseText.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,500);
+      throw new Error("Răspuns PHP non-JSON (HTTP "+response.status+"). "+(excerpt||"Răspuns gol. Verifică erorile PHP în Hostico."));
+    }
+    if(!response.ok || !result.ok) throw new Error((result.error||("Eroare HTTP "+response.status))+(result.firebase_http_status?" | Firebase HTTP "+result.firebase_http_status:"")+(result.firebase_error?" | "+result.firebase_error:""));
     const raw = String(result.draft_text||"").trim();
     if(!raw) throw new Error("Generatorul nu a returnat text.");
     const lines = raw.split(/\r?\n/);
