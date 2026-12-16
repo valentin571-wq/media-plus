@@ -36,20 +36,10 @@ async function generateArticle(){
       throw new Error("Răspuns PHP non-JSON (HTTP "+response.status+"). "+(excerpt||"Răspuns gol. Verifică erorile PHP în Hostico."));
     }
     if(!response.ok || !result.ok) throw new Error((result.error||("Eroare HTTP "+response.status))+(result.firebase_http_status?" | Firebase HTTP "+result.firebase_http_status:"")+(result.firebase_error?" | "+result.firebase_error:""));
-    const raw = String(result.draft_text||"").trim();
-    if(!raw) throw new Error("Generatorul nu a returnat text.");
-    const lines = raw.split(/\r?\n/);
-    while(lines.length && !lines[0].trim()) lines.shift();
-    const title = (lines.shift()||"").trim().replace(/^#{1,6}\s*/,"").replace(/^(titlu|title)\s*:\s*/i,"").trim();
-    while(lines.length && !lines[0].trim()) lines.shift();
-    let excerpt = "";
-    if(lines.length && /^(subtitlu|rezumat|subtitle)\s*:/i.test(lines[0].trim())){
-      excerpt = lines.shift().trim().replace(/^(subtitlu|rezumat|subtitle)\s*:\s*/i,"");
-    }else if(lines.length && lines[0].trim().length <= 400 && !/^#{1,6}\s/.test(lines[0].trim()) && !/^articol\s*:/i.test(lines[0].trim())){
-      excerpt = lines.shift().trim();
-    }
-    while(lines.length && (!lines[0].trim() || /^articol\s*:?\s*$/i.test(lines[0].trim()))) lines.shift();
-    const body = lines.join("\n").trim() || raw;
+    const title = String(result.title||"").trim();
+    const excerpt = String(result.excerpt||"").trim();
+    const body = String(result.body||"").trim();
+    if(!title || !body) throw new Error("Generatorul nu a returnat titlul și corpul articolului în formatul așteptat.");
     $("articleId").value = "";
     $("articleTitle").value = title || topic;
     $("articleExcerpt").value = excerpt;
@@ -58,14 +48,14 @@ async function generateArticle(){
     $("articleBody").value = body;
     $("articleImage").value = "";
     $("articleImageAlt").value = "";
-    const sourceUrls = Array.isArray(result.sources) ? result.sources.map(s=>typeof s==="string"?s:s.url).filter(Boolean) : [];
-    $("articleSources").value = [...new Set(sourceUrls)].join("\n");
+    // Sursele rămân în răspunsul tehnic pentru verificare, dar nu sunt copiate în câmpurile editorului.
+    $("articleSources").value = "";
     $("editorTitle").textContent = "Articol AI — verifică înainte de salvare";
     $("statusBadge").textContent = "DRAFT";
     $("unpublishButton").hidden = true;
     $("deleteButton").hidden = true;
     msg("editorMessage","Articol generat. Verifică titlul, textul și sursele, apoi salvează ca draft.");
-    aiStatus(sourceUrls.length ? "Generare reușită. Am preluat "+sourceUrls.length+" surse." : "Text generat, dar nu au fost returnate linkuri de surse. Verifică manual informațiile.",false,!sourceUrls.length);
+    aiStatus("Articol generat cu succes. Titlul, subtitlul și textul au fost separate automat.",false,false);
     $("articleTitle").focus();
   }catch(e){
     console.error("AI generation error:",e);
