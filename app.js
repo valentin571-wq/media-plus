@@ -39,6 +39,39 @@ function timestampValue(value) {
   return 0;
 }
 
+
+function articleDate(value) {
+  const ms = timestampValue(value);
+  return ms ? new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms)) : "";
+}
+
+function renderHomepageLead(articles) {
+  const root = document.querySelector("#homepageLead");
+  if (!root) return;
+  if (!articles.length) {
+    root.innerHTML = '<div class="lead-loading">Prima pagină va afișa aici articolele după prima publicare.</div>';
+    return;
+  }
+  const featured = articles.find(a => a.isFeatured === true) ||
+    articles.find(a => String(a.category || "").toLocaleLowerCase("ro-RO") === "actualitate") || articles[0];
+  const others = articles.filter(a => a.id !== featured.id).slice(0, 3);
+  const image = featured.imageUrl
+    ? '<img src="' + esc(featured.imageUrl) + '" alt="' + esc(featured.imageAlt || featured.title || "MEDIA PLUS") + '">'
+    : '<div class="lead-image-fallback"><span>MEDIA PLUS / ' + esc(featured.category || "ACTUALITATE").toLocaleUpperCase("ro-RO") + '</span><b>INFORMAȚIA<br>CONTEAZĂ.</b></div>';
+  const words = String(featured.body || featured.content || "").trim().split(/\\s+/).filter(Boolean).length;
+  const reading = Math.max(1, Math.ceil(words / 220));
+  root.innerHTML =
+    '<article class="lead-story"><a class="lead-image" href="article.html?id=' + encodeURIComponent(featured.id) + '">' + image + '</a>' +
+    '<div class="lead-copy"><span class="category">' + esc(featured.category || "ACTUALITATE").toLocaleUpperCase("ro-RO") + '</span>' +
+    '<h1><a href="article.html?id=' + encodeURIComponent(featured.id) + '">' + esc(featured.title || "Articol principal") + '</a></h1>' +
+    '<p class="standfirst">' + esc(featured.excerpt || "") + '</p>' +
+    '<div class="byline">DE <strong>' + esc(featured.author || "REDACȚIA MEDIA PLUS") + '</strong><span>•</span> ' + reading + ' MIN DE CITIT' +
+    (articleDate(featured.publishedAt) ? '<span>•</span> ' + esc(articleDate(featured.publishedAt)) : '') + '</div></div></article>' +
+    '<aside class="lead-aside"><div class="aside-heading">DE CITIT <span>01—' + String(Math.max(others.length, 1)).padStart(2, "0") + '</span></div>' +
+    (others.length ? others.map(a => '<article class="aside-story"><span class="category">' + esc(a.category || "ACTUALITATE").toLocaleUpperCase("ro-RO") + '</span><h2><a href="article.html?id=' + encodeURIComponent(a.id) + '">' + esc(a.title || "") + '</a></h2><p>' + esc(a.excerpt || "") + '</p><span class="byline">' + esc(a.author || "MEDIA PLUS") + ' · ' + esc(a.category || "ACTUALITATE") + '</span></article>').join("") :
+    '<div class="lead-loading">Alte articole vor apărea aici după publicare.</div>') + '</aside>';
+}
+
 async function loadArticles() {
   const container = document.querySelector("#latestArticles");
   if (!container) return;
@@ -63,6 +96,7 @@ async function loadArticles() {
       .map(doc => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
 
+    renderHomepageLead(articles);
     const renderArticles = (items) => {
       container.innerHTML = items.length ? items.map(article => {
       const image = article.imageUrl
