@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,setDoc,query,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCEKB5jui_MXVjIkWn-8Lr2dNMV0ko-wLg",authDomain:"media-plus-ad6aa.firebaseapp.com",projectId:"media-plus-ad6aa",messagingSenderId:"79154415582",appId:"1:79154415582:web:bde76515216f8f57c37f4"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let articles=[],filter="all";
@@ -38,6 +38,54 @@ async function quickReject(id){
   catch(e){console.error(e);msg("editorMessage","Nu am putut respinge articolul. Verifică regulile Firestore.",true)}
 }
 async function reload(){const s=await getDocs(collection(db,"articles"));articles=s.docs.map(d=>({id:d.id,...d.data()}));render()}
+async function loadEngineConfig(){
+  try{
+    const snap=await getDoc(doc(db,"engine","config"));
+    const c=snap.exists()?snap.data():{};
+    $("engineArticlesPerDay").value=c.articlesPerDay||3;
+    $("engineGenerationTimes").value=(c.generationTimes||["09:00","14:00","19:00"]).join(", ");
+    $("engineCategories").value=(c.categories||["Actualitate","Business","Tehnologie"]).join(", ");
+    setEngineStatus(!!c.enabled);
+    msg("engineMessage",snap.exists()?"Configurația motorului a fost încărcată.":"Motorul nu este configurat încă. Salvează setările pentru a crea configurația.");
+  }catch(e){
+    console.error(e);
+    msg("engineMessage","Nu pot citi engine/config. Verifică regulile Firestore.",true);
+  }
+}
+function setEngineStatus(on){
+  const el=$("engineStatus");
+  el.textContent=on?"ACTIV":"OPRIT";
+  el.classList.toggle("running",on);
+  el.classList.toggle("paused",!on);
+}
+function readEngineForm(){
+  const n=Number($("engineArticlesPerDay").value);
+  if(!Number.isInteger(n)||n<1||n>10)throw new Error("Numărul de articole trebuie să fie între 1 și 10.");
+  const times=$("engineGenerationTimes").value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(!times.length||times.some(x=>!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(x)))throw new Error("Ore invalide. Folosește formatul HH:MM, de exemplu 09:00, 14:00.");
+  const uniqueTimes=[...new Set(times)].sort();
+  const categories=$("engineCategories").value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(!categories.length)throw new Error("Adaugă cel puțin o categorie.");
+  return {articlesPerDay:n,generationTimes:uniqueTimes,categories,timezone:"Europe/Bucharest"};
+}
+async function saveEngine(enabled){
+  try{
+    const settings=readEngineForm();
+    const buttonIds=["engineSaveButton","engineStartButton","engineStopButton"];
+    buttonIds.forEach(id=>$(id).disabled=true);
+    await setDoc(doc(db,"engine","config"),{
+      ...settings,enabled:!!enabled,updatedAt:serverTimestamp()
+    },{merge:true});
+    setEngineStatus(!!enabled);
+    msg("engineMessage",enabled?"Motor AI PORNIT. Va genera la următoarele ore configurate.":"Configurația a fost salvată. Motorul AI este OPRIT.");
+  }catch(e){
+    console.error(e);
+    msg("engineMessage",e.message||"Nu am putut salva configurația. Verifică regulile Firestore.",true);
+  }finally{
+    ["engineSaveButton","engineStartButton","engineStopButton"].forEach(id=>$(id).disabled=false);
+  }
+}
+
 async function generateArticle(){
   const topic = $("aiTopic").value.trim();
   const category = $("aiCategory").value;
@@ -97,5 +145,5 @@ $("aiGenerateButton").onclick=generateArticle;
 $("logoutButton").onclick=()=>signOut(auth);$("newArticleButton").onclick=fresh;$("articleForm").onsubmit=e=>{e.preventDefault();save("draft")};$("publishButton").onclick=()=>save("published");
 $("unpublishButton").onclick=async()=>{const id=$("articleId").value;if(!id||!confirm("Retragi articolul de pe site?"))return;try{await updateDoc(doc(db,"articles",id),{status:"draft",updatedAt:serverTimestamp()});await reload();edit(articles.find(a=>a.id===id));msg("editorMessage","Articol retras din publicare.")}catch{msg("editorMessage","Retragerea a fost blocată de regulile Firestore.",true)}};
 $("deleteButton").onclick=async()=>{const id=$("articleId").value;if(!id||!confirm("Ștergi definitiv articolul?"))return;try{await deleteDoc(doc(db,"articles",id));await reload();fresh();msg("editorMessage","Articol șters.")}catch{msg("editorMessage","Ștergerea a fost blocată de regulile Firestore.",true)}};
-document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));render()});
-onAuthStateChanged(auth,async user=>{ $("loginView").hidden=!!user;$("dashboardView").hidden=!user;if(!user)return;$("signedInAs").textContent="Conectat: "+user.email;lock(true);try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()||a.data().active!==true){await signOut(auth);msg("loginMessage","Cont neautorizat. UID-ul trebuie adăugat în colecția admins.",true);return}await reload();fresh()}catch(e){console.error(e);await signOut(auth);msg("loginMessage","Nu s-a putut verifica accesul. Verifică regulile Firestore.",true)}});
+document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));const engine=b.dataset.view==="engine";$("engineView").hidden=!engine;$("articleWorkspace").hidden=engine;if(!engine){filter=b.dataset.filter;render()}});$("engineSaveButton").onclick=()=>saveEngine(false);$("engineStartButton").onclick=()=>saveEngine(true);$("engineStopButton").onclick=()=>saveEngine(false);
+onAuthStateChanged(auth,async user=>{ $("loginView").hidden=!!user;$("dashboardView").hidden=!user;if(!user)return;$("signedInAs").textContent="Conectat: "+user.email;lock(true);try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()||a.data().active!==true){await signOut(auth);msg("loginMessage","Cont neautorizat. UID-ul trebuie adăugat în colecția admins.",true);return}await reload();await loadEngineConfig();fresh()}catch(e){console.error(e);await signOut(auth);msg("loginMessage","Nu s-a putut verifica accesul. Verifică regulile Firestore.",true)}});
