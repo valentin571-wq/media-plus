@@ -113,16 +113,20 @@ async function loadArticles() {
         '</div></a></article>';
       }).join("") : '<div class="empty-state">Nu am găsit articole pentru această căutare.</div>';
     };
-    renderArticles(articles);
+    // The lead story and the three "De citit" stories occupy the first four positions.
+    // Do not repeat any of them in the "Ultimele articole" section.
+    const alreadyShownAbove = new Set(articles.slice(0, 4).map(article => article.id));
+    const latestOnly = articles.filter(article => !alreadyShownAbove.has(article.id));
+    renderArticles(latestOnly);
     const searchForm = document.querySelector("#siteSearch");
     searchForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       const term = document.querySelector("#searchInput").value.trim().toLocaleLowerCase("ro-RO");
-      const filtered = articles.filter(article =>
+      const filtered = latestOnly.filter(article =>
         [article.title, article.excerpt, article.body, article.content, article.category, article.author]
           .some(value => String(value || "").toLocaleLowerCase("ro-RO").includes(term))
       );
-      renderArticles(term ? filtered : articles);
+      renderArticles(term ? filtered : latestOnly);
       document.querySelector("#ultimele")?.scrollIntoView({ behavior: "smooth" });
     });
   } catch (error) {
