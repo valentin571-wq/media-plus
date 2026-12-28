@@ -58,7 +58,7 @@ function renderHomepageLead(articles) {
   const image = featured.imageUrl
     ? '<img src="' + esc(featured.imageUrl) + '" alt="' + esc(featured.imageAlt || featured.title || "MEDIA PLUS") + '">'
     : '<div class="lead-image-fallback"><span>MEDIA PLUS / ' + esc(featured.category || "ACTUALITATE").toLocaleUpperCase("ro-RO") + '</span><b>INFORMAȚIA<br>CONTEAZĂ.</b></div>';
-  const words = String(featured.body || featured.content || "").trim().split(/\\s+/).filter(Boolean).length;
+  const words = String(featured.body || featured.content || "").trim().split(/\s+/).filter(Boolean).length;
   const reading = Math.max(1, Math.ceil(words / 220));
   root.innerHTML =
     '<article class="lead-story"><a class="lead-image" href="article.html?id=' + encodeURIComponent(featured.id) + '">' + image + '</a>' +
