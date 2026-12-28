@@ -97,8 +97,15 @@ async function loadArticles() {
       .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
 
     renderHomepageLead(articles);
-    const renderArticles = (items) => {
-      container.innerHTML = items.length ? items.map(article => {
+    const loadMoreButton = document.querySelector("#loadMoreArticles");
+    let visibleArticleCount = 20;
+    let currentArticleList = [];
+
+    const renderArticles = (items, reset = true) => {
+      if (reset) visibleArticleCount = 20;
+      currentArticleList = items;
+      const visibleItems = currentArticleList.slice(0, visibleArticleCount);
+      container.innerHTML = visibleItems.length ? visibleItems.map(article => {
       const image = article.imageUrl
         ? '<img src="' + esc(article.imageUrl) + '" alt="' + esc(article.title || "MEDIA PLUS") + '" loading="lazy">'
         : "MEDIA PLUS";
@@ -111,8 +118,16 @@ async function loadArticles() {
         '<p>' + esc(article.excerpt || "") + '</p>' +
         '<span class="meta">MEDIA PLUS · CITEȘTE ARTICOLUL ↗</span>' +
         '</div></a></article>';
-      }).join("") : '<div class="empty-state">Nu am găsit articole pentru această căutare.</div>';
+      }).join("") : '<div class="empty-state">' + (items.length ? "Nu există articole de afișat." : "Nu există încă articole noi în această secțiune.") + '</div>';
+      if (loadMoreButton) {
+        loadMoreButton.hidden = currentArticleList.length <= visibleArticleCount;
+      }
     };
+
+    loadMoreButton?.addEventListener("click", () => {
+      visibleArticleCount += 20;
+      renderArticles(currentArticleList, false);
+    });
     // The lead story and the three "De citit" stories occupy the first four positions.
     // Do not repeat any of them in the "Ultimele articole" section.
     const alreadyShownAbove = new Set(articles.slice(0, 4).map(article => article.id));
@@ -126,7 +141,7 @@ async function loadArticles() {
         [article.title, article.excerpt, article.body, article.content, article.category, article.author]
           .some(value => String(value || "").toLocaleLowerCase("ro-RO").includes(term))
       );
-      renderArticles(term ? filtered : latestOnly);
+      renderArticles(term ? filtered : latestOnly, true);
       document.querySelector("#ultimele")?.scrollIntoView({ behavior: "smooth" });
     });
   } catch (error) {
