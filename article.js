@@ -58,6 +58,7 @@ async function loadRelatedArticles(db, currentId) {
           '<div class="related-thumb">' + image + '</div><div class="related-copy"><span class="category">' + esc(item.category || "ACTUALITATE") + '</span>' +
           '<h3>' + esc(item.title || "") + '</h3><p>' + esc(item.excerpt || "") + '</p></div></a></article>';
       }).join("") + '</div>';
+    section.hidden = false;
   } catch (error) { console.error("Eroare la încărcarea articolelor recomandate:", error); section.hidden = true; }
 }
 
