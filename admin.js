@@ -74,7 +74,6 @@ async function generateArticle(){
     $("articleImage").value = "";
     $("articleImageSource").value = "";
     $("articleImageAlt").value = "";
-    $("articleFeatured").checked = false;
     // Sursele rămân în răspunsul tehnic pentru verificare, dar nu sunt copiate în câmpurile editorului.
     $("articleSources").value = "";
     $("editorTitle").textContent = "Articol AI — verifică înainte de salvare";
