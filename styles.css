@@ -149,3 +149,22 @@
   border-color:var(--red);
 }
 .load-more-button[hidden]{display:none!important}
+
+
+/* Article reading comfort and related stories */
+.article-prose{font-size:17px;line-height:1.82}
+@media(max-width:600px){.article-prose{font-size:16px;line-height:1.78}}
+.related-articles{max-width:1000px;margin:56px auto 0;padding-top:30px;border-top:3px solid var(--ink)}
+.related-heading{margin-bottom:22px}
+.related-heading h2{margin:8px 0 0;font:700 30px/1.15 "Playfair Display",Georgia,serif;color:var(--ink)}
+.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.related-card{min-width:0;background:#fff;border:1px solid var(--line)}
+.related-card a{display:block;height:100%}
+.related-thumb{height:155px;overflow:hidden;background:linear-gradient(140deg,#1c3548,#304b5c);display:flex;align-items:center;justify-content:center;color:#fff;font:700 18px "Playfair Display",Georgia,serif}
+.related-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.related-copy{padding:15px 16px 18px}
+.related-copy h3{margin:8px 0;font:700 20px/1.2 "Playfair Display",Georgia,serif}
+.related-card a:hover h3{color:var(--red)}
+.related-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.related-articles[hidden]{display:none!important}
+@media(max-width:700px){.related-articles{margin-top:42px}.related-grid{grid-template-columns:1fr;gap:14px}.related-thumb{height:185px}}
