@@ -86,3 +86,24 @@
 .admin-panel .quick-reject{background:#fff;color:#b4232d;border:1px solid #d9b7ba}
 .admin-item-status.rejected{color:#b4232d}
 @media(max-width:600px){.admin-quick-actions{flex-wrap:wrap}.admin-panel .admin-quick-actions button{flex:1}}
+
+/* Motor AI — configurare worker editorial */
+.engine-view{border:1px solid var(--line);background:#fff;padding:24px;margin:0 0 24px}
+.engine-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+.engine-header h2{margin:8px 0}
+.engine-state{font-size:10px;font-weight:800;letter-spacing:1px;padding:9px 12px;white-space:nowrap}
+.engine-state.paused{background:#f4eeee;color:#a52a35}
+.engine-state.running{background:#e8f4ec;color:#236b45}
+.engine-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.engine-settings-grid>div{min-width:0}
+.engine-settings-grid .engine-wide{grid-column:1/-1}
+.engine-settings-grid input{width:100%;box-sizing:border-box}
+.engine-settings-grid small{display:block;color:var(--muted);font-size:11px;margin-top:6px;line-height:1.5}
+.engine-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.engine-actions button{margin:0}
+.admin-panel .engine-stop{background:#fff;color:#b4232d;border:1px solid #d9b7ba}
+.engine-info{margin-top:22px;padding:16px;background:#f7f7f4;border-left:3px solid var(--navy);font-size:12px;line-height:1.7}
+.engine-info ul{padding-left:19px;margin:8px 0 0}
+.admin-tabs .engine-tab{margin-left:auto;background:#f6f1e9;color:var(--ink);border-bottom-color:transparent}
+.admin-tabs .engine-tab.active{background:var(--navy);color:#fff;border-bottom-color:var(--red)}
+@media(max-width:600px){.engine-view{padding:16px}.engine-settings-grid{grid-template-columns:1fr}.engine-settings-grid .engine-wide{grid-column:auto}.engine-header{flex-direction:column}.admin-tabs{flex-wrap:wrap}.admin-tabs .engine-tab{margin-left:0}}
