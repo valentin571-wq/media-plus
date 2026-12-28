@@ -52,8 +52,8 @@ function renderHomepageLead(articles) {
     root.innerHTML = '<div class="lead-loading">Prima pagină va afișa aici articolele după prima publicare.</div>';
     return;
   }
-  const featured = articles.find(a => a.isFeatured === true) ||
-    articles.find(a => String(a.category || "").toLocaleLowerCase("ro-RO") === "actualitate") || articles[0];
+  // Articles are already sorted by publishedAt descending: the newest approved article leads the homepage.
+  const featured = articles[0];
   const others = articles.filter(a => a.id !== featured.id).slice(0, 3);
   const image = featured.imageUrl
     ? '<img src="' + esc(featured.imageUrl) + '" alt="' + esc(featured.imageAlt || featured.title || "MEDIA PLUS") + '">'
