@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCEKB5jui_MXVjIkWn-8Lr2dNMV0ko-wLg",
@@ -32,6 +32,35 @@ function formatDate(value) {
   if (!(value instanceof Date) || Number.isNaN(value.getTime())) return "";
   return new Intl.DateTimeFormat("ro-RO", {day:"numeric",month:"long",year:"numeric"}).format(value);
 }
+async function loadRelatedArticles(db, currentId) {
+  const section = document.querySelector("#relatedArticles");
+  if (!section) return;
+  try {
+    const q = query(collection(db, "articles"), where("status", "==", "published"));
+    const snapshot = await getDocs(q);
+    const recent = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+      .filter(item => item.id !== currentId)
+      .sort((x, y) => {
+        const tx = x.publishedAt && typeof x.publishedAt.toMillis === "function" ? x.publishedAt.toMillis() : Date.parse(x.publishedAt || "") || 0;
+        const ty = y.publishedAt && typeof y.publishedAt.toMillis === "function" ? y.publishedAt.toMillis() : Date.parse(y.publishedAt || "") || 0;
+        return ty - tx;
+      }).slice(0, 15);
+    for (let i = recent.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [recent[i], recent[j]] = [recent[j], recent[i]];
+    }
+    const picks = recent.slice(0, 3);
+    if (!picks.length) { section.hidden = true; return; }
+    section.innerHTML = '<div class="related-heading"><span class="section-kicker">CONTINUĂ SĂ CITEȘTI</span><h2>Mai multe articole</h2></div>' +
+      '<div class="related-grid">' + picks.map(item => {
+        const image = item.imageUrl ? '<img src="' + esc(item.imageUrl) + '" alt="' + esc(item.imageAlt || item.title || "MEDIA PLUS") + '" loading="lazy">' : '<span class="related-image-fallback">MEDIA PLUS</span>';
+        return '<article class="related-card"><a href="article.html?id=' + encodeURIComponent(item.id) + '">' +
+          '<div class="related-thumb">' + image + '</div><div class="related-copy"><span class="category">' + esc(item.category || "ACTUALITATE") + '</span>' +
+          '<h3>' + esc(item.title || "") + '</h3><p>' + esc(item.excerpt || "") + '</p></div></a></article>';
+      }).join("") + '</div>';
+  } catch (error) { console.error("Eroare la încărcarea articolelor recomandate:", error); section.hidden = true; }
+}
+
 async function loadArticle() {
   const target = document.querySelector("#articleContent");
   const id = new URLSearchParams(location.search).get("id");
@@ -64,6 +93,7 @@ async function loadArticle() {
       '<div class="article-prose">' + (paragraphs || '<p>Textul integral al articolului va fi adăugat de redacție.</p>') + '</div>' +
       '<div class="article-endmark">■</div>' +
       '</article>';
+    await loadRelatedArticles(db, id);
   } catch (error) {
     console.error("Eroare la încărcarea articolului:", error);
     target.innerHTML = '<div class="article-error">Nu am putut încărca articolul. Verifică conexiunea și regulile Firestore.</div>';
