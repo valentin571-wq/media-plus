@@ -85,16 +85,24 @@ async function loadArticles() {
       collection(db, "articles"),
       where("status", "==", "published")
     );
-    const snapshot = await getDocs(articlesQuery);
-
-    if (snapshot.empty) {
+    const [snapshot, groupedSnapshot] = await Promise.all([
+      getDocs(articlesQuery),
+      getDocs(collection(db, "category_articles"))
+    ]);
+    const legacy = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const grouped = [];
+    groupedSnapshot.docs.forEach(categoryDoc => {
+      const data = categoryDoc.data();
+      (Array.isArray(data.articles) ? data.articles : []).forEach(article => {
+        if (article.status === "published") grouped.push({ ...article, id: article.id });
+      });
+    });
+    const articles = [...legacy, ...grouped]
+      .sort((a, b) => timestampValue(b.publishedAt || b.createdAt) - timestampValue(a.publishedAt || a.createdAt));
+    if (!articles.length) {
       container.innerHTML = '<div class="empty-state">Nu există încă articole publicate.</div>';
       return;
     }
-
-    const articles = snapshot.docs
-      .map(doc => ({ id: doc.id, ...doc.data() }))
-      .sort((a, b) => timestampValue(b.publishedAt) - timestampValue(a.publishedAt));
 
     renderHomepageLead(articles);
     const loadMoreButton = document.querySelector("#loadMoreArticles");
