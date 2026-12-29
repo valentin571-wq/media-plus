@@ -36,10 +36,15 @@ async function loadRelatedArticles(db, currentId) {
   const section = document.querySelector("#relatedArticles");
   if (!section) return;
   try {
-    const q = query(collection(db, "articles"), where("status", "==", "published"));
-    const snapshot = await getDocs(q);
-    const recent = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
-      .filter(item => item.id !== currentId)
+    const [snapshot, groupedSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "articles"), where("status", "==", "published"))),
+      getDocs(collection(db, "category_articles"))
+    ]);
+    const all = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    groupedSnapshot.docs.forEach(categoryDoc => (categoryDoc.data().articles || []).forEach(item => {
+      if (item.status === "published") all.push({ ...item, id: item.id });
+    }));
+    const recent = all.filter(item => item.id !== currentId)
       .sort((x, y) => {
         const tx = x.publishedAt && typeof x.publishedAt.toMillis === "function" ? x.publishedAt.toMillis() : Date.parse(x.publishedAt || "") || 0;
         const ty = y.publishedAt && typeof y.publishedAt.toMillis === "function" ? y.publishedAt.toMillis() : Date.parse(y.publishedAt || "") || 0;
@@ -71,12 +76,19 @@ async function loadArticle() {
   }
   try {
     const db = getFirestore(initializeApp(firebaseConfig));
-    const snap = await getDoc(doc(db, "articles", id));
-    if (!snap.exists() || snap.data().status !== "published") {
+    let a = null;
+    if (id.startsWith("g__")) {
+      const parts = id.split("__");
+      const groupedSnap = await getDoc(doc(db, "category_articles", parts[1]));
+      if (groupedSnap.exists()) a = (groupedSnap.data().articles || []).find(item => item.id === id && item.status === "published") || null;
+    } else {
+      const snap = await getDoc(doc(db, "articles", id));
+      if (snap.exists() && snap.data().status === "published") a = snap.data();
+    }
+    if (!a) {
       target.innerHTML = '<div class="article-error">Articolul nu există sau nu este publicat. <a href="index.html#ultimele">Înapoi la homepage</a>.</div>';
       return;
     }
-    const a = snap.data();
     document.title = (a.title || "Articol") + " — MEDIA PLUS";
     const paragraphs = String(a.body || a.content || a.excerpt || "")
       .split(/\n\s*\n/)
