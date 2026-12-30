@@ -168,3 +168,11 @@
 .related-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
 .related-articles[hidden]{display:none!important}
 @media(max-width:700px){.related-articles{margin-top:42px}.related-grid{grid-template-columns:1fr;gap:14px}.related-thumb{height:185px}}
+/* Controls shown only in the "Toate" article list */
+.all-articles-tools{padding:12px;border-bottom:1px solid var(--line);background:#fafafa}
+.all-articles-tools[hidden]{display:none!important}
+.all-articles-tools label{margin:0 0 6px;font-size:10px}
+.admin-panel .all-articles-tools input{width:100%;padding:10px;font-size:12px}
+.all-articles-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.all-articles-meta small{font-size:10px;color:var(--muted)}
+.admin-panel .all-articles-toggle{margin:0;padding:7px 9px;background:var(--navy);font-size:9px;letter-spacing:.4px}
