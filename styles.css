@@ -176,3 +176,11 @@
 .all-articles-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
 .all-articles-meta small{font-size:10px;color:var(--muted)}
 .admin-panel .all-articles-toggle{margin:0;padding:7px 9px;background:var(--navy);font-size:9px;letter-spacing:.4px}
+
+
+/* MEDIA PLUS brand mark: red square with centered white plus */
+.brand{align-items:center;gap:0;letter-spacing:-4px}
+.brand>span:first-child{display:inline-block}
+.brand .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:.78em;height:.78em;margin-left:.16em;border-radius:16%;background:#c7353d;color:#fff;font-family:"DM Sans",Arial,sans-serif;font-size:.78em;font-weight:700;line-height:1;letter-spacing:0;transform:translateY(-.015em)}
+.footer-brand .brand-mark{background:#c7353d;color:#fff}
+@media(max-width:600px){.brand .brand-mark{width:.78em;height:.78em}}
