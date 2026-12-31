@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261231-brand"><link rel="stylesheet" href="styles.css?v=20261231-brand">
 </head>
 <body>
   <div class="utility-bar"><div class="container utility-inner"><span id="currentDate">MEDIA PLUS</span><span>O PUBLICAȚIE INDEPENDENTĂ</span><a href="admin.html">ACCES REDACȚIE ↗</a></div></div>
   <header class="masthead"><div class="container masthead-inner">
-    <a class="brand" href="./" aria-label="MEDIA PLUS acasă"><span>MEDIA</span><b>PLUS</b><i>.</i></a>
+    <a class="brand" href="./" aria-label="MEDIA PLUS acasă"><span>MEDIA</span><span class="brand-mark" aria-hidden="true">+</span></a>
     <p class="masthead-tagline">Informația contează.</p>
     <button class="menu-toggle" id="menuToggle" aria-label="Deschide meniul" aria-expanded="false">☰</button>
   </div></header>
@@ -27,7 +27,7 @@
     <div id="articleContent" class="article-loading">Se încarcă articolul…</div>
     <section id="relatedArticles" class="related-articles" hidden aria-label="Articole recomandate"></section>
   </main>
-  <footer><div class="container footer-inner"><a class="brand footer-brand" href="./"><span>MEDIA</span><b>PLUS</b><i>.</i></a><p>© <span id="year"></span> MEDIA PLUS. Informația contează.</p><a href="admin.html">Acces redacție ↗</a></div></footer>
+  <footer><div class="container footer-inner"><a class="brand footer-brand" href="./" aria-label="MEDIA PLUS acasă"><span>MEDIA</span><span class="brand-mark" aria-hidden="true">+</span></a><p>© <span id="year"></span> MEDIA PLUS. Informația contează.</p><a href="admin.html">Acces redacție ↗</a></div></footer>
   <script type="module" src="article.js"></script>
 </body>
 </html>
